@@ -1,0 +1,69 @@
+% ---  TASK HEADER: read by scripts/roadmap_status.py. Keep the "% key: value" format.
+% ---
+% id: P1-02
+% title: Fonts and fallback chain
+% phase: P1
+% status: done
+% depends_on: [P0-04]
+% owned_files:
+%   - tex/apa7x-fonts.sty
+%   - tests/font/
+% rules: [R-FONT-1, R-FONT-2, R-FONT-3, R-FONT-5, R-FONT-6]
+% ---
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{enumitem,amssymb}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+
+\title{P1-02 — Fonts and fallback chain}
+\date{}
+
+\begin{document}
+\maketitle
+\section{Goal}
+Set the text and math fonts from the \verb|font| option, with fallbacks so the build works on any machine.
+
+\section{Read first}
+\begin{itemize}
+  \item \verb|AGENTS.md| (rules, ownership, definition of done)
+  \item \verb|docs/spec/apa7-rules.tex| → the rule IDs listed in \verb|rules:| above
+  \item \verb|docs/spec/architecture.tex| → layout and API
+\end{itemize}
+
+\section{Steps}
+\begin{enumerate}
+  \item \verb|font=termes| (default): TeX Gyre Termes + TeX Gyre Termes Math, 12 pt.
+  \item \verb|font=times|: Times New Roman if fontspec finds it, otherwise a warning and Termes.
+  \item \verb|cm| (Latin Modern, 10 pt), \verb|arial|/\verb|calibri|/\verb|georgia|/\verb|lucida| with sizes from R-FONT-1; each with a free fallback (e.g., Arial → TeX Gyre Heros / Liberation Sans; Calibri → Carlito; Georgia → Gelasio if installed, else warning).
+  \item Use \verb|\IfFontExistsTF| for the checks. Never fail the build because a font is missing; always warn and fall back.
+  \item Set the class font size (the size must reach P1-01's spacing calculation: agree on the macro \verb|\apax@fontsize| in the Log, P0-03 already declared it).
+  \item Tests: \verb|pdffonts| checks for each option available on this machine; the fallback warning appears for a missing font.
+\end{enumerate}
+
+\section{Acceptance criteria}
+\begin{itemize}
+  \item[$\boxtimes$] Default build embeds TeXGyreTermes (text) and its math font.
+  \item[$\boxtimes$] Missing fonts give a warning, never an error.
+  \item[$\boxtimes$] Unicode Spanish text (ñ, á, ¿, ¡) renders correctly (text check).
+\end{itemize}
+
+\section{Verification}
+\begin{verbatim}
+make test T=font
+\end{verbatim}
+
+\section{Log}
+% Newest last. Format: YYYY-MM-DD <agent>: what was done / decided / blocked.
+2026-12-05 worker-p1-02: claimed and implemented \verb|tex/apa7x-fonts.sty| (R-FONT-1, -2, -3, -5, -6).
+2026-12-05 worker-p1-02: Fallback chains via \verb|\IfFontExistsTF|: termes = Termes, Liberation Serif, Latin Modern; times = Times New Roman then the termes chain; cm = Latin Modern Roman 10 pt; arial = Arial, TeX Gyre Heros, Liberation Sans (11 pt); calibri = Calibri, Carlito, Heros (11 pt); georgia = Georgia, Gelasio, Termes (11 pt); lucida = Lucida Sans Unicode, DejaVu Sans, Heros (10 pt). Math: TeX Gyre Termes Math for the serif Times-like options, Latin Modern Math for cm and sans options. Sans family (Heros) is set for figures. A missing font gives \verb|Class apa7x Warning|, never an error.
+2026-12-05 worker-p1-02: Agreed interface: \verb|\apax@fontsize| is a text macro such as \verb|12pt| (set when the module loads, so P1-01 may read it at load or later); also \verb|\apax@fontname|, \verb|\apax@mathfontname|. The module redefines \verb|\normalsize| (size, 1.2 baseline, display skips) and, for the 10 pt base, \verb|\footnotesize| (8 pt); otherwise footnotes keep the article 10 pt. Test hook: define \verb|\apax@fonts@absent| (comma list of families, via \verb|\csname|) before the class to simulate missing fonts. Test log keys: font, fontname, mathfontname, fontsize, fontbase.
+2026-12-05 worker-p1-02: Tests in \verb|tests/font/| (10 tests; golden \verb|tests/golden/font/default-p1.png| created on purpose, first snapshot). Verified: \verb|make test| 29 tests 0 failed, \verb|make lint| ok.
+2026-12-05 worker-p1-02: ISSUE for P0-04 (runner/latexmkrc): tests run in parallel (-j 4) and all lualatex runs, including other workers', share the luaotfload cache \verb|~/.texlive/texmf-var/luatex-cache/generic/names/luaotfload-lookup-cache.luc|. latexmk watches that file, sees it change, reruns up to its limit and exits 12, so tests fail randomly (here every font test, since each looks up fonts). I verified with a private \verb|TEXMFVAR| copy and the runner's \verb|-j 1|: all pass. Suggest the runner export a private TEXMFVAR or use \verb|-j 1|, or latexmkrc ignore that file. Also: public API status for P4-04: option \verb|font| now implemented.
+2026-12-05 worker-p1-02: Review fix: baseline was \verb|1.2| followed by \verb|12pt| (1.212pt). Now \verb|\fp_to_dim:n { 1.2 * (\apax@fontsize) }|; no other such pattern in the file. Logged \verb|normal-baselineskip| (unstretched, measured in a group with \verb|\baselinestretch=1|). New asserts: 14.4pt (12 pt), 13.2pt (11 pt, arial test), 12pt (cm); footnote test checks \verb|\footnotesize| and \verb|\large| baselineskip under double spacing (18.2pt and 34.5pt, limit 50pt). \verb|make test| 29 tests 0 failed (tests/page still passes), \verb|make lint| ok.
+
+2026-12-05 orchestrator (review): full make test (29 tests, 0 failed) and make lint pass; code read against the rules. Approved.
+\end{document}

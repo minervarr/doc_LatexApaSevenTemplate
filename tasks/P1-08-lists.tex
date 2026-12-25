@@ -1,0 +1,66 @@
+% ---  TASK HEADER: read by scripts/roadmap_status.py. Keep the "% key: value" format.
+% ---
+% id: P1-08
+% title: Lists and seriation
+% phase: P1
+% status: done
+% depends_on: [P1-01]
+% owned_files:
+%   - tex/apa7x-lists.sty
+%   - tests/list/
+% rules: [R-LIST-1, R-LIST-2, R-LIST-3, R-LIST-4]
+% ---
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{enumitem,amssymb}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+
+\title{P1-08 — Lists and seriation}
+\date{}
+
+\begin{document}
+\maketitle
+\section{Goal}
+APA-style lists with no extra spacing and a helper for in-sentence seriation.
+
+\section{Read first}
+\begin{itemize}
+  \item \verb|AGENTS.md| (rules, ownership, definition of done)
+  \item \verb|docs/spec/apa7-rules.tex| → the rule IDs listed in \verb|rules:| above
+  \item \verb|docs/spec/architecture.tex| → layout and API
+\end{itemize}
+
+\section{Steps}
+\begin{enumerate}
+  \item enumitem: \verb|enumerate| and \verb|itemize| with \verb|nosep|, labels at the paragraph indent (0.5 in), text aligned after the label.
+  \item \verb|\seriation{a; b; c}| → '(a) a, (b) b, and (c) c' (uses 'and'/'y'); if an item contains a comma, use semicolons between items (R-LIST rule from §6.50).
+  \item Optional inline list environment \verb|seriate| for longer items.
+  \item Tests: snapshot of each list type, text check of seriation in EN/ES.
+\end{enumerate}
+
+\section{Acceptance criteria}
+\begin{itemize}
+  \item[$\boxtimes$] Lists add 0 pt vertical space compared to normal lines (\verb|APATEST|).
+  \item[$\boxtimes$] \verb|\seriation{x; y}| → '(a) x and (b) y' (no comma for two items).
+\end{itemize}
+
+\section{Verification}
+\begin{verbatim}
+make test T=list
+\end{verbatim}
+
+\section{Log}
+% Newest last. Format: YYYY-MM-DD <agent>: what was done / decided / blocked.
+2026-12-05 worker-p1-08: claimed.
+2026-12-05 worker-p1-08: Implemented \verb|tex/apa7x-lists.sty|: \verb|\seriation|, environment \verb|seriate| (items separated by \verb|\item|, body must start with \verb|\item|), numbered (``1.''), bulleted lists with labels at the 0.5 in indent, zero extra vertical space (R-LIST-1 to R-LIST-5). Semicolons are used when an item contains a comma; no comma for two items.
+2026-12-05 worker-p1-08: DEVIATION: enumitem is not used. With \verb|tagging=on| (TL 2026 kernel) enumitem's \verb|\setlist| and its options have no effect (checked with a minimal document), so the standard list parameters (\verb|\@listI|, \verb|\leftmargini|, \verb|\labelwidth|, \verb|\@mklab|) are set directly. The label is left aligned at 0.5 in, text after label (leftmargin 60.2 pt).
+2026-12-05 worker-p1-08: Added string key \verb|serialcomma| to \verb|apa7x-lang-en.def| (``,'') and \verb|apa7x-lang-es.def| (empty): Spanish has no comma before ``y'' (Spanish grammar, not an APA rule; [VERIFY] against the ES manual).
+2026-12-05 worker-p1-08: Tests tests/list/{lists,seriation,seriation-es}; golden tests/golden/list/lists-p1.png created on purpose (first snapshot). Verification: \verb|make test T=list| ok; full \verb|make test| fails only in other workers' groups (table snapshots, floats fatal error at apa7x-floats.sty:91); \verb|make lint| fails only on others' files (headings, text, tests/table).
+2026-12-05 worker-p1-08: For P4-04: \verb|\seriation| planned -> implemented; new environment \verb|seriate|. Not done: the manual's ``phrases vs sentences'' punctuation (R-LIST-5) is left to the author.
+
+2026-12-05 orchestrator (review): full make test (63 tests, 0 failed) and make lint pass after the whole wave; module code read and test PDFs checked by eye. Approved.
+\end{document}

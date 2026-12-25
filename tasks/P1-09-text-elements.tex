@@ -1,0 +1,71 @@
+% ---  TASK HEADER: read by scripts/roadmap_status.py. Keep the "% key: value" format.
+% ---
+% id: P1-09
+% title: Block quotes, footnotes and equations
+% phase: P1
+% status: done
+% depends_on: [P1-01]
+% owned_files:
+%   - tex/apa7x-text.sty
+%   - tests/text/
+% rules: [R-QUOTE-1, R-QUOTE-2, R-QUOTE-3, R-QUOTE-4, R-FOOT-1, R-FOOT-2, R-EQ-1, R-EQ-2, R-PAGE-7]
+% ---
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{enumitem,amssymb}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+
+\title{P1-09 — Block quotes, footnotes and equations}
+\date{}
+
+\begin{document}
+\maketitle
+\section{Goal}
+Block quotes, footnote format and placement, and equation display.
+
+\section{Read first}
+\begin{itemize}
+  \item \verb|AGENTS.md| (rules, ownership, definition of done)
+  \item \verb|docs/spec/apa7-rules.tex| → the rule IDs listed in \verb|rules:| above
+  \item \verb|docs/spec/architecture.tex| → layout and API
+\end{itemize}
+
+\section{Steps}
+\begin{enumerate}
+  \item Redefine \verb|quote|/\verb|quotation| (and csquotes' \verb|displayquote|, plus \verb|\blockquote| with the 40-word threshold if possible) so the block is indented 0.5 in, double spaced, no extra space; extra paragraphs get a 0.5 in indent.
+  \item Footnotes: superscript number, single spaced, smaller font at the page bottom (\verb|footnotes=page|); with \verb|footnotes=end|, collect them and print a 'Footnotes' page after the references (hook \verb|\apax@printfootnotes|, called by P2-03's \verb|\printreferences|).
+  \item Equations: amsmath; numbered equations use (1) at the right; extra space around displays as allowed by R-PAGE-7.
+  \item Macros for statistics symbols (e.g., \verb|\M|, \verb|\SD|, \verb|\pval|) only if P0-03 put them in the API; otherwise write a proposal in the Log.
+  \item Tests: block quote snapshot, footnote on page and at the end, numbered equation.
+\end{enumerate}
+
+\section{Acceptance criteria}
+\begin{itemize}
+  \item[$\boxtimes$] Block quote left edge is 0.5 in from the margin (\verb|APATEST|).
+  \item[$\boxtimes$] \verb|footnotes=end| produces a 'Footnotes' page after references.
+\end{itemize}
+
+\section{Verification}
+\begin{verbatim}
+make test T=text
+\end{verbatim}
+
+\section{Log}
+% Newest last. Format: YYYY-MM-DD <agent>: what was done / decided / blocked.
+2026-12-05 worker-p1-09: Claimed.
+2026-12-05 worker-p1-09: Implemented \verb|tex/apa7x-text.sty|. Block quotes: with tagging on the kernel block-environment code renews \verb|quote|/\verb|quotation|, so the module edits its template instances (\verb|EditInstance| on \verb|quoteblock-1..6|, \verb|quotationblock-1..6|, \verb|blockenv| \verb|final-code| for the unindented first line), which keeps the Quote structure tag; a plain-list fallback is used when that kernel code is not loaded. csquotes is set to \verb|thresholdtype=words|, \verb|\SetBlockThreshold{39}| (csquotes breaks when the count is greater than the threshold, so 40 words or more is a block), \verb|\SetBlockEnvironment{quote}|; \verb|\blockquote[cite]{text}| is the automatic 40-word macro (the citation comes after the final punctuation, R-QUOTE-4; give the cite text without parentheses, csquotes adds them). \verb|\textquote| is always inline.
+2026-12-05 worker-p1-09: Footnotes: kernel footnotes (superscript Arabic, consecutive); the \verb|fntext| hook resets \verb|\baselinestretch| so notes are single spaced in \verb|\footnotesize| (10 pt, 12 pt line). With \verb|footnotes=end| the macros \verb|\footnote|, \verb|\footnotemark|, \verb|\footnotetext| collect the notes; \verb|\apax@printfootnotes| prints a ``Footnotes'' page (string key \verb|footnotes|, bold centered label, indented double-spaced paragraphs) and is safe to call twice; it is also run \verb|\AtEndDocument| if nobody called it. The label is local formatting marked TODO(P1-03): switch to \verb|\apax@sectionlabel| when headings provide it. Limitation: collected notes cannot contain verbatim.
+2026-12-05 worker-p1-09: Equations: amsmath loaded; default amsmath format is centered with (n) at the right. Display skips come from apa7x-fonts. No new UI strings.
+2026-12-05 worker-p1-09: R-EQ-2 / step 4: no statistics macros (\verb|\M|, \verb|\SD|, \verb|\pval|) are in the frozen API, so none implemented. Proposal for a later task: \verb|\M|, \verb|\SD|, \verb|\pval{.043}| (prints \emph{p} = .043, no leading zero, \emph{p} < .001 below .001, respecting the decimal separator from \verb|\apax@num|), \verb|\tstat|, \verb|\Fstat|, with an API and ai-guide entry. R-EQ-2 is therefore only partly covered.
+2026-12-05 worker-p1-09: Tests in \verb|tests/text/| (block-indent, block-nomarks, block-spacing, footnote-page, footnote-end, footnote-end-auto, footnote-end-es, equation) with new goldens in \verb|tests/golden/text/| (first creation, reviewed). block-indent does not check Overfull because csquotes measures the quote in a zero-width box. Public API for P4-04: \verb|quote|, \verb|quotation|, \verb|\blockquote|, \verb|\footnote| and \verb|\apax@printfootnotes| are now implemented. P2-03 must call \verb|\apax@printfootnotes| from \verb|\printreferences|.
+2026-12-05 worker-p1-09: Verified: \verb|APAX_TEST_OUT=build/P1-09 make test| gives 63 tests, 0 failed. \verb|make lint| shows only \verb|tests/table/simple.tex:7| (nonbreaking space, owned by another task); nothing from my files.
+
+2026-12-05 worker-p1-09: Follow-up: the Footnotes page label now uses \verb|\apax@sectionlabel| (TODO removed); each collected note is the superscript number, a space, then the text, as an indented double-spaced paragraph. Goldens checked, not updated (rendering unchanged within tolerance, no snapshot failed).
+
+2026-12-05 orchestrator (review): full make test (63 tests, 0 failed) and make lint pass after the whole wave; module code read and test PDFs checked by eye. Approved.
+2026-12-05 orchestrator (glue, P5-02): block quotes now edit the latex-lab-block instances under both names (0.9: quoteblock-<n>/quotationblock-<n>; 1.0: quote-<n>/quotation-<n>, plus begin-unchained-vspace = 0pt); found by CI on texlive/texlive:latest.
+\end{document}

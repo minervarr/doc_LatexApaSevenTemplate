@@ -1,0 +1,72 @@
+% ---  TASK HEADER: read by scripts/roadmap_status.py. Keep the "% key: value" format.
+% ---
+% id: P5-01
+% title: Accessibility: validation and polish
+% phase: P5
+% status: done
+% depends_on: [P3-01, P3-02, P3-03, P3-04]
+% owned_files:
+%   - tex/apa7x-a11y.sty
+%   - tests/a11y/
+%   - docs/known-issues.tex (append own section only)
+% rules: [R-A11Y-1, R-A11Y-2, R-A11Y-3, R-A11Y-4, R-FIG-7]
+% ---
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{enumitem,amssymb}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+
+\title{P5-01 — Accessibility: validation and polish}
+\date{}
+
+\begin{document}
+\maketitle
+\section{Goal}
+Accessibility is on by default from P0-04 (every test is tagged). This task adds metadata, bookmarks and links, and checks the whole output against PDF/UA-2.
+
+\section{Read first}
+\begin{itemize}
+  \item \verb|AGENTS.md| (rules, ownership, definition of done)
+  \item \verb|docs/spec/apa7-rules.tex| → the rule IDs listed in \verb|rules:| above
+  \item \verb|docs/spec/architecture.tex| → layout and API
+\end{itemize}
+
+\section{Steps}
+\begin{enumerate}
+  \item hyperref + bookmark: metadata from title/authors/keywords/lang; bookmarks from headings; links without colored boxes (\verb|hidelinks| or a color option).
+  \item Default \verb|tagged=true|: if it is missing, warn and tell the user to put \verb|\DocumentMetadata{lang=..., pdfstandard=ua-2, tagging=on}| before \verb|\documentclass| (the class cannot do it itself; check for it and warn if missing). Test that all modules work with tagging on (headings, tables, figures with alt text, footnotes, biblatex).
+  \item Write the current limits of LuaLaTeX tagging for this class in \verb|docs/known-issues.tex| (append only, a section of its own).
+  \item Tests: \verb|pdfinfo| metadata check; bookmarks present; run veraPDF (PDF/UA-2 profile) on every starter if it is installed; write the setup in \verb|tests/guide.tex|.
+\end{enumerate}
+
+\section{Acceptance criteria}
+\begin{itemize}
+  \item[$\boxtimes$] \verb|pdfinfo| shows title, author, keywords for a man-mode paper.
+  \item[$\boxtimes$] All eight starters compile tagged without errors.
+  \item[$\boxtimes$] Every figure in the starters and recipes has alt text.
+\end{itemize}
+
+\section{Verification}
+\begin{verbatim}
+make test T=a11y
+\end{verbatim}
+
+\section{Log}
+% Newest last. Format: YYYY-MM-DD <agent>: what was done / decided / blocked.
+2026-12-05 worker-p5-01: Claimed. \verb|tex/apa7x-a11y.sty| now loads hyperref (hidelinks, unicode, pdfdisplaydoctitle) and bookmark once, and sets pdftitle, pdfauthor (authors joined with ``, ''), pdfkeywords at \verb|begindocument/end| from \verb|\@title|, \verb|\g_apax_authors_seq| and \verb|\apax@keywords|; language comes from \verb|\DocumentMetadata{lang=...}|. Test logs: \verb|APATEST:pdftitle|, \verb|pdfauthor|, \verb|pdfkeywords|.
+
+2026-12-05 worker-p5-01: New public commands (for P4-04, already in api.json): \verb|\apaxlinkcolor{<color>}| (default none = hidelinks) and \verb|\apaxpdfsubject{...}|. They are commands, not \verb|\apaxsetup| keys, because the class fixes the key list. No new class options.
+
+2026-12-05 worker-p5-01: R-A11Y-3: one warning (\verb|apax/no-metadata|) before the first shipout when tagging is not active and \verb|tagged=true|; checked then because the kernel activates tagging after \verb|begindocument/end|. \verb|tagged=false| gives no warning. R-FIG-7: warning \verb|apax/no-alt| via kernel hooks \verb|cmd/figureimage/before| and \verb|cmd/figuregraphic/before| when the current figure has no alt text (also outside an apafigure). No change needed in the figures module.
+
+2026-12-05 worker-p5-01: Fixed hyperref warning ``Token not allowed in a PDF string'' caused by \verb|\\| in appendix headings (label and title) with \verb|\pdfstringdefDisableCommands{\let\\\space}|. Request to the appendix module (optional): use \verb|\texorpdfstring| in \verb|\apax@appx@section|.
+
+2026-12-05 worker-p5-01: Tests \verb|tests/a11y/|: meta-man (metadata, bookmarks, /Lang, DisplayDocTitle, XMP pdfuaid, via \verb|tests/a11y/check_pdf.py| with the \verb|script:| check), nometa, untagged-optin, noalt. Request for P4-04: a \verb|pdfinfo:| check type in \verb|tests/run.py| (and let \verb|script:| receive the PDF path); the script reads \verb|$APAX_TEST_OUT/a11y|. No golden files.
+
+2026-12-05 worker-p5-01: Verification: fresh \verb|APAX_TEST_OUT=build/P5-01 make test|: 138 tests, 0 failed checks; \verb|make lint| ok; \verb|pdfinfo| of the meta-man PDF shows Title, Author ``Ana Lopez, Ben Ruiz'', Keywords. The eight starters in \verb|templates/| were compiled with latexmk into \verb|build/P5-01-starters/|: all build, Tagged: yes, no apax or hyperref warnings; each starter figure (man, stu, jou, both languages) has alt text; the long starters have no figures. veraPDF is not installed, so it was not run; setup is in \verb|tests/guide.tex|. Tagging limits are in \verb|docs/known-issues.tex|.
+2026-12-05 orchestrator (review): fresh full run 138/0, lint ok; \verb|\apaxlinkcolor{blue}| compiles; all starters build with no apax/hyperref warnings; the long starters do have a figure (chapters/03-results.tex, with alt text). veraPDF not installed: documented in tests/guide.tex. The \verb|pdfinfo:| check-type request is covered by \verb|script:| with check\_pdf.py. Done.
+\end{document}

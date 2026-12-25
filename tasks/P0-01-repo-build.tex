@@ -1,0 +1,70 @@
+% ---  TASK HEADER: read by scripts/roadmap_status.py. Keep the "% key: value" format.
+% ---
+% id: P0-01
+% title: Repository layout and build system
+% phase: P0
+% status: done
+% depends_on: []
+% owned_files:
+%   - Makefile
+%   - latexmkrc
+%   - .gitignore
+%   - tex/
+%   - examples/sandbox.tex
+%   - scripts/build.sh
+% rules: []
+% ---
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{enumitem,amssymb}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+
+\title{P0-01 — Repository layout and build system}
+\date{}
+
+\begin{document}
+\maketitle
+\section{Goal}
+Make the repo buildable: one command compiles a LuaLaTeX document that uses the class from \verb|tex/|.
+
+\section{Read first}
+\begin{itemize}
+  \item \verb|AGENTS.md| (rules, ownership, definition of done)
+  \item \verb|docs/spec/apa7-rules.tex| → the rule IDs listed in \verb|rules:| above
+  \item \verb|docs/spec/architecture.tex| → layout and API
+\end{itemize}
+
+\section{Steps}
+\begin{enumerate}
+  \item Create the folders from \verb|docs/spec/architecture.tex| §2 (\verb|tex/|, \verb|templates/|, \verb|tests/|, \verb|examples/|, \verb|build/| in .gitignore).
+  \item Write \verb|latexmkrc|: \verb|$pdf_mode = 4| (lualatex), \verb|$bibtex_use = 2| (biber), \verb|$out_dir = 'build'| (overridable with env \verb|APAX_OUT|), \verb|-interaction=nonstopmode -halt-on-error -file-line-error|, and \verb|ensure_path('TEXINPUTS', '<repo>/tex//')|.
+  \item Extend the existing \verb|Makefile| (keep the \verb|status| target unchanged): \verb|build| (compiles \verb|examples/sandbox.tex|), \verb|clean|, and placeholders \verb|test|, \verb|lint|, \verb|examples| that print 'not yet implemented'.
+  \item Create \verb|examples/sandbox.tex|: a document with \verb|\documentclass{article}| for now (the class does not exist yet), to prove the toolchain works.
+  \item \verb|.gitignore|: \verb|build/|, LaTeX aux files, \verb|*.pdf| outside \verb|tests/golden/| and \verb|docs/|.
+\end{enumerate}
+
+\section{Acceptance criteria}
+\begin{itemize}
+  \item[$\boxtimes$] \verb|make build| produces \verb|build/sandbox.pdf| with exit code 0.
+  \item[$\boxtimes$] \verb|make clean| removes \verb|build/| completely.
+  \item[$\boxtimes$] \verb|APAX_OUT=build/P0-01 make build| writes into \verb|build/P0-01/|.
+  \item[$\boxtimes$] \verb|make status| still works.
+\end{itemize}
+
+\section{Verification}
+\begin{verbatim}
+make clean && make build && ls build/sandbox.pdf
+\end{verbatim}
+
+\section{Log}
+% Newest last. Format: YYYY-MM-DD <agent>: what was done / decided / blocked.
+2026-12-05 worker-p0-01: claimed.
+2026-12-05 worker-p0-01: added latexmkrc (lualatex, biber, out_dir from APAX_OUT, TEXINPUTS=<repo>/tex//), scripts/build.sh, .gitignore, tex/.gitkeep, examples/sandbox.tex; Makefile got build, clean and placeholder test/lint/examples (status/ready/check-roadmap unchanged, SPDX line added at top). Verified: make clean \&\& make build gives build/sandbox.pdf (rc 0); APAX\_OUT=build/P0-01 make build writes build/P0-01/sandbox.pdf; make clean removes build/; make status works.
+2026-12-05 worker-p0-01: open issues: templates/ and tests/ not created (not in owned\_files; git does not track empty dirs; P0-04/P4-01 create them). latexmk prints 'Using bibtex' on the sandbox (no bib, harmless; biber is chosen once a .bcf exists).
+
+2026-12-05 orchestrator (review): re-ran make clean, make build, APAX\_OUT=build/P0-01 make build, make status; all pass. Approved.
+\end{document}
