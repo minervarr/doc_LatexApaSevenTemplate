@@ -1,0 +1,284 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{SPLIT LAYOUT (read first)}\label{split-layout-read-first}
+
+This repository is the documentation part of apa7x (LatexApaSevenTemplate), split from the single
+repository into three siblings (no history, no nesting):
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{src\_LatexApaSevenTemplate} : \texttt{tex/} (class, packages, language files, Lua checks), \texttt{latexmkrc}, \texttt{templates/}
+  (the eight starters), \texttt{Makefile}, \texttt{LICENSE}, \texttt{packaging/} (PKGBUILD, apa7x-new-paper), \texttt{scripts/}
+  (build.sh, build-package.sh, new-paper.sh, apax-bib-lint.py).
+\item
+  \texttt{doc\_LatexApaSevenTemplate} : this repository: \texttt{README.md}, \texttt{AGENTS.md}, \texttt{CLAUDE.md}, \texttt{ROADMAP.tex},
+  \texttt{CHANGELOG.tex}, \texttt{docs/}, \texttt{documentationApa/}, \texttt{tasks/}, \texttt{packaging/arch/README.tex}, \texttt{scripts/roadmap\_status.py}.
+\item
+  \texttt{test\_LatexApaSevenTemplate} : \texttt{tests/}, \texttt{examples/}, \texttt{.chktexrc}, \texttt{.github/}, \texttt{scripts/} (check\_*.py, ci.sh), CMakeLists.txt.
+\end{itemize}
+
+Old path in the single repository -\textgreater{} new location: \texttt{tex/\ templates/\ latexmkrc\ Makefile\ LICENSE\ packaging/\ scripts/build*.sh\ scripts/new-paper.sh\ scripts/apax-bib-lint.py} -\textgreater{} src\_ ; \texttt{tests/\ examples/\ .github/\ .chktexrc\ scripts/check\_*.py\ scripts/ci.sh}
+-\textgreater{} test\_ ; everything else (\texttt{docs/\ documentationApa/\ tasks/\ *.md\ *.tex} of the root) -\textgreater{} here.
+
+The commands written below (\texttt{make\ test}, \texttt{make\ lint}, \texttt{scripts/ci.sh}, \texttt{latexmk} in \texttt{documentationApa/}) assume the old
+single tree. To run them, use the ctest of \texttt{test\_LatexApaSevenTemplate}, which assembles the three repositories into one
+working tree (\texttt{\textless{}build\textgreater{}/stage}) and runs the original commands there:
+\texttt{cmake\ -S\ test\_LatexApaSevenTemplate\ -B\ build\ \&\&\ ctest\ -\/-test-dir\ build}.
+To compile the manual by hand, work in such a stage (the class must be reachable as \texttt{../tex} from \texttt{documentationApa/}).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{AGENTS.md --- rules for every agent working in this repo}\label{agentsmd--rules-for-every-agent-working-in-this-repo}
+
+You are building \textbf{apa7x}, a LuaLaTeX class for APA 7th-edition papers (English + Spanish;
+student, professional, journal and long-form modes). Read this file fully before you start.
+
+\subsection{Parameters}\label{parameters}
+
+Always use \texttt{git\_wrapper} instead of plain \texttt{git}.
+
+To write documentation always use .tex files, render them is not needed.
+
+Decisions already made (do not reopen them):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Pure LaTeX.} No Word/.docx export, no Markdown/HTML documentation.
+\item
+  \textbf{Documentation is plain \texttt{.tex}} with the vanilla \texttt{article} class and standard packages. It is
+  written to be read as source and is \textbf{never compiled} as part of the work (\texttt{make\ lint} checks it with chktex).
+  The only Markdown files are \texttt{AGENTS.md}, \texttt{CLAUDE.md} (agent tools load them by name) and \texttt{README.md} (GitHub landing page).
+  \textbf{Exception:} \texttt{documentationApa/} is the user manual written \emph{with} apa7x (\texttt{mode=long}). It is compiled later by the user; it is the only folder allowed to break the plain-\texttt{article} rule.
+\item
+  \textbf{Accessibility is on by default}: documents, tests and starters start with \texttt{\textbackslash{}DocumentMetadata\{...tagging=on\}}.
+\item
+  \textbf{The long-document mode is \texttt{mode=long}} (theses, dissertations, reports). Never hardcode the word "thesis";
+  the kind of document is free text (\texttt{\textbackslash{}documenttype\{...\}}).
+\item
+  \textbf{License: AGPL-3.0-or-later.} Every new file in \texttt{tex/}, \texttt{scripts/} and \texttt{tests/} starts with
+  \texttt{\%\ SPDX-License-Identifier:\ AGPL-3.0-or-later} (or \texttt{\#} for scripts).
+\end{itemize}
+
+\subsection{1. Read first (in this order)}\label{1-read-first-in-this-order}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{ROADMAP.tex}: phases, task index, dependency graph.
+\item
+  Your task file \texttt{tasks/\textless{}ID\textgreater{}-*.tex}: goal, owned files, steps, acceptance criteria.
+\item
+  \texttt{docs/spec/apa7-rules.tex}: the APA rules (rule IDs \texttt{R-*}). This is the source of truth.
+\item
+  \texttt{docs/spec/architecture.tex}: file layout, public API, internal conventions.
+\item
+  When it exists: \texttt{docs/ai-guide.tex} (how to \textbf{use} the class to write papers).
+\end{enumerate}
+
+\subsection{2. Roles}\label{2-roles}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Orchestrator} (human or lead agent): assigns tasks, reviews, \textbf{commits}.
+\item
+  \textbf{Worker}: does one task. Does not commit and does not push.
+\item
+  \textbf{Reviewer}: checks a task in \texttt{review} against its acceptance criteria and the rules, then sets it to \texttt{done} or back to \texttt{todo} with notes. A reviewer never reviews its own work.
+\end{itemize}
+
+\subsection{3. Task lifecycle}\label{3-task-lifecycle}
+
+Status is stored \textbf{only} in the comment header at the top of the task file (the \texttt{\%\ status:} line), never in
+\texttt{ROADMAP.tex}. Keep the \texttt{\%\ key:\ value} format exactly; \texttt{scripts/roadmap\_status.py} reads it. Run \texttt{make\ status} to see the board and the tasks that are ready.
+
+\begin{verbatim}
+todo ──claim──▶ claimed:<agent-name> ──finish──▶ review ──approve──▶ done
+                     │                              │
+                     └──blocked──▶ blocked:<reason> └──reject──▶ todo (notes in Log)
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  A task is \textbf{ready} when all \texttt{depends\_on} tasks are \texttt{done}. Do not start a task that is not ready.
+\item
+  To claim: change \texttt{\%\ status:} to \texttt{claimed:\textless{}your-name\textgreater{}} and add a line to the task\textquotesingle s \texttt{Log} section (newest last, \texttt{YYYY-MM-DD\ name:\ text}).
+\item
+  If you are blocked, set \texttt{status:\ blocked:\textless{}short\ reason\textgreater{}}, explain in the Log, and stop.
+\item
+  When you finish: set \texttt{status:\ review} and fill in the Log (what changed, how it was verified, open issues).
+\end{itemize}
+
+\subsection{4. Git (important: the wrapper stages everything)}\label{4-git-important-the-wrapper-stages-everything}
+
+\texttt{git\_wrapper} only supports \texttt{commit}, \texttt{push}, \texttt{save}, \texttt{keys} and \texttt{version}. \texttt{git\_wrapper\ commit\ "\textless{}msg\textgreater{}"}
+stages \textbf{all} changes in the working tree. Because of that:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Workers never commit.} Several workers may share one working tree; a commit by one would
+  include the half-finished files of another.
+\item
+  The orchestrator commits once per reviewed task, when no worker is running, with the message
+  \texttt{"\textless{}ID\textgreater{}:\ \textless{}title\textgreater{}"} (e.g., \texttt{"P1-03:\ APA\ headings\ levels\ 1–5"}).
+\item
+  Read-only git commands (\texttt{git\ status}, \texttt{git\ diff}, \texttt{git\ log}) are fine for inspection.
+\end{itemize}
+
+\subsection{5. File ownership (how parallel work avoids conflicts)}\label{5-file-ownership-how-parallel-work-avoids-conflicts}
+
+\begin{itemize}
+\tightlist
+\item
+  Each task lists \texttt{owned\_files}. \textbf{Only edit files you own}, plus your own task file.
+\item
+  Need a change in a file you do not own? Do not edit it. Write the request in your Log and
+  set \texttt{status:\ blocked:needs-\textless{}ID\textgreater{}} if you cannot continue without it.
+\item
+  \texttt{tex/apa7x.cls}, \texttt{docs/spec/architecture.tex} and \texttt{docs/api.json} belong to P0-03. After P0, a
+  change to them needs its own task.
+\item
+  \texttt{docs/spec/apa7-rules.tex} may be edited by anyone \textbf{only to add} a missing rule, with its
+  manual section. Never change the meaning of an existing rule without a task for it.
+\item
+  Build output goes to \texttt{build/\textless{}task-id\textgreater{}/}, so parallel builds do not overwrite each other.
+\end{itemize}
+
+\subsection{\texorpdfstring{6. Definition of done (a task may go to \texttt{review} only if all are true)}{6. Definition of done (a task may go to review only if all are true)}}\label{6-definition-of-done-a-task-may-go-to-review-only-if-all-are-true}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Every acceptance criterion in the task file is met, and each is checked off (change \texttt{\textbackslash{}item{[}\$\textbackslash{}square\${]}} to \texttt{\textbackslash{}item{[}\$\textbackslash{}boxtimes\${]}}).
+\item
+  \texttt{make\ test} passes (all tests, not only yours) and \texttt{make\ lint} passes.
+\item
+  Tests compile with tagging on, and each rule ID the task implements has at least one test in \texttt{tests/} that would fail without the change.
+\item
+  Golden snapshots were updated only on purpose, and the Log says why.
+\item
+  If the public API changed: \texttt{docs/api.json} and \texttt{docs/ai-guide.tex} are updated (only possible in tasks that own them).
+\item
+  No literal English or Spanish UI strings outside \texttt{tex/apa7x-lang-*.def}.
+\item
+  The module header lists the rule IDs it implements.
+\end{enumerate}
+
+\subsection{7. Rules about content}\label{7-rules-about-content}
+
+\begin{itemize}
+\tightlist
+\item
+  Do not make up APA rules. If you are unsure, look for the rule in \texttt{apa7-rules.tex}. If it is not there,
+  add it with the section reference, or mark it \texttt{{[}VERIFY{]}} and say so in your Log.
+\item
+  Do not change how \texttt{biblatex-apa} formats references (R-REF-8). Only configure it.
+\item
+  Do not write manual spacing (\texttt{\textbackslash{}vspace}, \texttt{\textbackslash{}\textbackslash{}{[}..{]}}, \texttt{\textbackslash{}hspace}) in templates or examples.
+  Spacing belongs in the class.
+\item
+  LuaLaTeX only. Do not add pdfLaTeX/XeLaTeX branches.
+\item
+  Prefer kernel features (hooks, \texttt{\textbackslash{}NewDocumentCommand}, \texttt{\textbackslash{}ProcessKeyOptions}) over old packages.
+\end{itemize}
+
+\subsection{8. Commands}\label{8-commands}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Command & What it does \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{make\ status} & Shows the task board and lists the ready tasks \\
+\texttt{make\ build} & Builds the example document \emph{(from P0-01)} \\
+\texttt{make\ test} & Runs all tests \emph{(from P0-04)} \\
+\texttt{make\ test\ T=\textless{}group\textgreater{}} & Runs one test group \emph{(from P0-04)} \\
+\texttt{make\ lint} & Runs chktex with \texttt{.chktexrc} \emph{(from P0-04)} \\
+\texttt{make\ examples} & Builds all starters \emph{(from P4-01)} \\
+\texttt{make\ clean} & Removes \texttt{build/} \emph{(from P0-01)} \\
+\end{longtable}
+}
+
+\subsection{9. Environment}\label{9-environment}
+
+Arch Linux, TeX Live 2026, LuaHBTeX 1.24, biber, latexmk, chktex, poppler (\texttt{pdftotext}, \texttt{pdftoppm}),
+ImageMagick (\texttt{compare}), python3. Times New Roman is not installed; TeX Gyre Termes is.
+
+\end{document}
