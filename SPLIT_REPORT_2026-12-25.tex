@@ -1,0 +1,55 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[margin=1.8cm]{geometry}\usepackage{fvextra}
+\title{LatexApaSevenTemplate: report of the split into src\_, doc\_ and test\_}\date{2026-12-25}
+\begin{document}\maketitle
+Historical record, in Spanish, as written that day: what was compared before and after, what passed, what was
+\textbf{not} tested and what was left to decide. Names and paths are those of that date and may have changed since.
+Lines about credentials and personal data were left out.
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\footnotesize]
+PRUEBA DE DIVISION latexApaSeveTemplate -> src_ / doc_ / test_ LatexApaSevenTemplate   (2026-12-25)
+Origen (solo lectura): ~/code/minervarr/latexApaSeveTemplate, remoto minervarr/latexApaSevenTemplate.git (1272 ficheros rastreados, 3,5 MB; ~37 de codigo: 33 en tex/ + 4 .lua/.py). Destino: ~/pkg_t30/split/minervarr/{src,doc,test}_LatexApaSevenTemplate, cada uno git init -b main + 1 commit "initial import" (git_wrapper commit, autor nava, sin remoto, sin push). Sin submodulos ni copias.
+
+1. INVENTARIO Y ARBOL
+src_LatexApaSevenTemplate (113 ficheros, 808 KB)  tex/ (apa7x.cls, 29 .sty, 12 .def de idioma, .lua de comprobaciones: la clase), latexmkrc, templates/ (8 starters stu/man/jou/long x en/es + templates/types/*.tex; 62 ficheros, incluye 8 sample.png), Makefile, LICENSE (AGPL-3.0), packaging/arch/{PKGBUILD,apa7x-new-paper,.gitignore}, scripts/{build.sh,build-package.sh,new-paper.sh,apax-bib-lint.py}, .gitignore (nuevo)
+doc_LatexApaSevenTemplate (199)  README.md, AGENTS.md, CLAUDE.md (con cabecera SPLIT LAYOUT y mapa de rutas), CHANGELOG.tex, ROADMAP.tex, docs/ (54: spec, review, recipes con sample.png/.bib, checklists, api.json...), documentationApa/ (manual escrito con la clase, 12), tasks/ (125), packaging/arch/README.tex, scripts/roadmap_status.py, .gitignore (nuevo)
+test_LatexApaSevenTemplate (965, 4,5 MB)  tests/ (951: 429 .tex + 423 .expect + 49 png golden/assets + 25 .py + .bib/.def/.lua auxiliares), examples/sandbox.tex, scripts/{check_*.py (6), ci.sh}, .chktexrc, .github/workflows/ci.yml, CMakeLists.txt + cmake/{stage.py,run_step.py} (nuevos), .gitignore (nuevo)
+Total 1277 = 1272 - .gitignore original + 3 .gitignore + CMakeLists + 2 cmake/*.py.
+Binarios/PDF rastreados: NINGUN PDF. Unicos binarios: 49 PNG (el mayor 60 KB; goldens de tests/ -> test_; sample.png de templates/ -> src_ y docs/recipes -> doc_). documentationApa.pdf, build/, dist/ existen en la carpeta de trabajo pero NO estan rastreados: no se copiaron.
+Rutas ~: ninguna en src_ ni test_. En doc_ (solo texto historico, 5 ficheros): docs/worker-notes.tex:44,47 ; docs/handoff-tables-floats.tex:161 ; docs/spec/sources.tex:25,26 ; tasks/P0-02-verify-rules.tex:69.
+
+2. DECISIONES (a confirmar)
+- templates/ -> src_: el PKGBUILD los instala en /usr/share/apa7x/templates y apa7x-new-paper los copia (recurso de ejecucion). Sus README.tex van con ellos (se copian al usuario).
+- Makefile -> src_ SIN modificar. Solo sirven alli install/uninstall/clean/build/package; test, lint, examples, dist, status, ready, check-roadmap necesitan el arbol unico (ver test_). 
+- Scripts: build*.sh, new-paper.sh, apax-bib-lint.py (herramienta de usuario, citada por tex/apax-check-bib.lua) -> src_; check_*.py y ci.sh (verificadores) -> test_; roadmap_status.py -> doc_.
+- examples/sandbox.tex -> test_ (es el ejemplo de `make build`). docs/recipes (recetas que compila tests/recipes) se quedan en doc_ con docs/.
+- .github/workflows/ci.yml y .chktexrc -> test_. El workflow llama scripts/ci.sh en un checkout unico: ya no funciona tal cual (ver 4).
+- Las pruebas originales asumen UN arbol (tests/run.py usa su carpeta padre como raiz; latexmkrc busca tex/; templates/ y docs/ son leidos por tests). Para no tocar ni un fichero de pruebas, test_/CMakeLists.txt copia los tres repos hermanos a <build>/stage (cmake/stage.py; nada anidado en los repos) y ejecuta alli los comandos ORIGINALES. Variables: LATEXAPA_SRC_DIR (defecto ../src_LatexApaSevenTemplate; FATAL_ERROR si falta tex/apa7x.cls, comprobado), LATEXAPA_DOC_DIR (defecto ../doc_...; si falta solo WARNING y fallaran los tests que leen docs/).
+- Nombres ctest (el original no tenia ctest; son registro de sus comandos): stage_setup (fixture), smoke_compile_examples (scripts/build.sh examples/sandbox.tex + latexmk de templates/stu-en), lint (make lint), examples (make examples), group.<grupo> = `python3 tests/run.py -j 4 <grupo>` para los 34 grupos de tests/ (a11y abs api appx check check-bib check-floats check-structure check-style check-text citations docmanual docmech fig font head jars lang list mode-jou mode-long mode-man mode-stu page recipes ref rhead smoke stats table text title voice). Total 37 tests.
+- Sin latexmk/lualatex/biber (o pdftotext, pdftoppm, pdfinfo, compare, qpdf para los grupos) el test sale con 77 y ctest lo marca SKIPPED (comprobado el codigo 77 con una herramienta inexistente; no se desinstalo TeX para ver el SKIP en ctest completo).
+
+3. TABLA DE PRUEBAS (herramienta local: lualatex/latexmk/biber/chktex presentes; maquina muy cargada, load ~54)
+prueba                          linea base (original, copia en _scratch/orig_LatexApaSevenTemplate)   reparto (ctest en _scratch/b_latexapa, -j2)
+python3 tests/run.py -j 8       422 tests, 0 checks fallidos, rc 0 (28 min bajo carga)             34 group.* Passed (suma = mismo conjunto de 422), 0 fallos
+make lint                       ok                                                                   lint Passed
+make examples                   8 starters ok; "types" FAILED -> rc 1                                8 starters ok; "types" FAILED -> examples Failed (IDENTICO)
+sandbox/stu-en (smoke)          (cubierto por examples y tests)                                      smoke_compile_examples Passed
+ctest total                     -                                                                    36/37 Passed, 1 Failed (examples), 0 skipped, 838 s
+Diferencia unica: ninguna. El fallo de `make examples` es DEFECTO DEL ORIGINAL: el bucle recorre templates/*/ e incluye templates/types/, que solo contiene fragmentos .tex sin main.tex/latexmkrc raiz. No se corrigio (no inventar). Intermitencia: no se repitio 3 veces (cada ejecucion tarda 15-30 min); un solo resultado por lado, sin fallos intermitentes observados.
+Documentacion: el manual documentationApa/ se compila en grupo docmanual (check_manual.py --build) en ambos lados: Passed. No se compilo a mano aparte.
+
+4. QUE HABRIA QUE CAMBIAR EN EL ORIGINAL Y CONSUMIDORES (no hecho)
+- PKGBUILD (src_) clona el repo unico y toma docs/, README.md, CHANGELOG.tex, documentationApa/: en src_ esas rutas ya no existen, makepkg fallaria en package(). Hay que decidir: empaquetar la documentacion desde doc_ (segunda source) o quitar esa parte. url= apunta al remoto original.
+- Makefile target dist/test/lint/examples/status; scripts/ci.sh y .github/workflows/ci.yml: asumen arbol unico; sustituir por el ctest de test_.
+- scripts/build.sh por defecto usa examples/sandbox.tex (ahora en test_): uselo con ruta explicita.
+- README/AGENTS/CLAUDE de doc_ describen rutas del repo unico (cabecera SPLIT LAYOUT con el mapa).
+- tests/guide.tex y tasks/ mencionan rutas antiguas (historico).
+
+5. NO COMPROBADO / ABIERTO
+- ctest completo sin TeX instalado (solo el exit 77 de run_step.py).
+- 3 repeticiones de la linea base y del reparto (una sola).
+- makepkg / build-package.sh / make install no se ejecutaron (el PKGBUILD no funciona en src_ como se explica).
+- GitHub Actions (ci.yml) no probado.
+- Los repos no estan empujados ni creados en GitHub. Scratch: _scratch/{orig_LatexApaSevenTemplate,b_latexapa,b_latexapa_nosrc,tmp_latexapa,latexapa_tools,latexapa_*.log}.
+
+\end{Verbatim}
+\end{document}
