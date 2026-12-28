@@ -206,7 +206,7 @@ Level 1 heading). In \verb|long| mode \verb|\chapter| is Level 1 and everything 
 A table has a title, a label and, if needed, notes. Write no vertical rules.
 \begin{verbatim}
 \begin{apatable}{Mean Recall Scores by Sleep Condition}{tab:res}
-  \begin{tabular}{@{}lCC@{}}\toprule \stubhead{Group} & Mean & $SD$ \\ \midrule
+  \begin{tabular}{@{}lCC@{}}\toprule Group & Mean & $SD$ \\ \midrule
     Sleep & 14.2 & 3.1 \\
     No sleep & 10.8 & 3.6 \\ \bottomrule
   \end{tabular}
@@ -215,9 +215,9 @@ A table has a title, a label and, if needed, notes. Write no vertical rules.
 \end{verbatim}
 Refer to it with \verb|Table~\ref{tab:res}|. The class adds the number and the word ``Table'' (``Tabla'' in
 Spanish). The column type \verb|C| is a centered column; \verb|L{width}| is a flush-left paragraph column.
-Over a flush-left stub column (\verb|l|) write the first cell of the heading row as \verb|\stubhead{Group}|: the
-stub heading is centered above the entries, which stay flush left (APA 7, section 7.12). Do not use it over a
-\verb|C| column.
+The class centers every heading (APA 7, section 7.12): each cell between \verb|\toprule| and the first
+\verb|\midrule| centers itself, whatever its column type, so write the headings as plain text. The entries below
+keep the alignment of their column. A table without \verb|\toprule| gets no centering.
 
 Notes come in three kinds, and you may write them in any order (the class prints them in the APA order):
 \begin{verbatim}
@@ -235,7 +235,7 @@ Other table forms:
 \begin{verbatim}
 \begin{apalongtable}{@{}lC@{}}{A Long Table}{tab:long}
   \toprule
-  \stubhead{Name} & Value \\
+  Name & Value \\
   \midrule
   \endhead
   \bottomrule
@@ -295,7 +295,7 @@ table or figure number and title (APA 7, section 2.14). Give the table or figure
 \appendix
 \section{Scoring Key}\label{app:key}
 \begin{apatable}{}{tab:key}
-  \begin{tabular}{@{}lC@{}}\toprule \stubhead{Item} & Points \\ \midrule
+  \begin{tabular}{@{}lC@{}}\toprule Item & Points \\ \midrule
     1 & 0--4 \\ \bottomrule
   \end{tabular}
   \tablenote{Higher scores mean more rest.}

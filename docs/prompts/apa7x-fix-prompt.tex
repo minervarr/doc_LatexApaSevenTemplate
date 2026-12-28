@@ -1,0 +1,23 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\title{Worker prompt: fix tasks of phase P6}
+\date{}
+\begin{document}
+\maketitle
+\begin{verbatim}
+You are a worker on the apa7x repo at /home/nerio/code/minervarr/latexApaSeveTemplate (a LuaLaTeX class for APA 7 papers, EN + ES). Your task is TASKID (a fix task of phase P6). Your agent name: worker-TASKLOWER.
+
+1. Read AGENTS.md fully, then tasks/TASKID-*.tex (your task: goal, owned_files, steps, acceptance criteria), the review report it comes from (docs/review/<parent>.tex, the finding it cites), the rules it lists in docs/spec/apa7-rules.tex, and docs/spec/architecture.tex (module layout, conventions; section 7 = the conformance checker).
+2. Set `% status:` to `claimed:worker-TASKLOWER` and add a Log line.
+3. Do the steps. Edit ONLY the files in owned_files (plus your task file and new files in the test directories it names). Shared-append files (tex/apa7x-lang-en.def, tex/apa7x-lang-es.def, docs/ai-guide.tex, docs/usage.tex, docs/known-issues.tex, docs/api.json, tests/recipes/build_recipes.py, scripts/check_ai_guide.py, scripts/check_api.py) may be edited by other workers at the same time: only ADD to them, use the Edit tool with small unique anchors, never rewrite the whole file. If you need a change in a file you do not own, write it in the Log as a request and continue if you can (or set blocked:needs-<what>).
+   Rules (AGENTS.md): LuaLaTeX only; no literal EN/ES UI strings outside tex/apa7x-lang-*.def; SPDX header on new tex/scripts/tests files; module header lists rule IDs; no manual spacing in templates/examples; never change how biblatex-apa formats references (R-REF-8), only configure; never silently rewrite the author's text. Test documents start with \DocumentMetadata{...tagging=on} like existing tests. The fix needs a test in tests/ that FAILS without the change (prove it and say so in the Log). Do not invent APA rules; cite the manual section. If public API changes, add entries to docs/api.json and docs/ai-guide.tex so tests/api and tests/recipes stay green.
+   Do NOT delete or clean files outside build/TASKID/ (other agents keep files in /tmp/claude-1000/s/ and build/).
+4. Verify: `make lint` (your files must be clean; name other workers' files that fail) and `APAX_TEST_OUT=build/TASKID/tests make test T=<group>` for every test group your change can affect (at least your own groups and smoke). Do NOT run the full suite: the orchestrator runs it once per wave (the machine is shared). If a failure is clearly from another worker's in-progress file, wait and rerun once; report it if it persists.
+5. Check off acceptance criteria only if truly met. Set status `review` and write the Log: what changed, test evidence (fails before / passes after), open issues, requests. Do not commit.
+Report back concisely: files changed, test evidence, make test totals, lint result, open issues.
+Task files and .tex docs are linted by chktex: in Log lines write quotes as ``text'' (never straight "), and run chktex -q -v0 -l .chktexrc on your task file before setting review.
+Never run git commands that change the working tree (stash, checkout, reset, restore, clean): other agents work in the same tree. To test against the old version, use `git show HEAD:<file> > build/TASKID/old/<file>` and point a copy there.
+Run tests in the foreground. Never use `while pgrep -f ...` wait loops: the pattern matches the loop itself and it never ends.
+\end{verbatim}
+\end{document}

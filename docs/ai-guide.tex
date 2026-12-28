@@ -36,8 +36,8 @@ Every claim here is checked by a test: the recipes in \verb|docs/recipes/| compi
     \emph{only} content of an appendix has an empty title (\verb|\begin{apatable}{}{tab:x}|); the appendix label and
     title replace the number and title, and \verb|\ref{tab:x}| prints ``Appendix B''. A sole appendix prints only
     the word (``Appendix'', ``Ap\'endice''), with no letter: that is correct APA 7 (section 2.14) and not a bug.
-  \item \textbf{Stub heading:} in a table whose first column is \verb|l| (flush-left stub), the first cell of the
-    heading row is \verb|\stubhead{Group}|, so the heading is centered over the entries.
+  \item \textbf{Table headings:} write them as plain text between \verb|\toprule| and the first \verb|\midrule|;
+    the class centers each one. Do not add \verb|\multicolumn{1}{c}| or \verb|\stubhead| for that.
   \item \textbf{Every figure has alt text:} the third argument of \verb|apafigure|, in brackets, describing what the
     picture shows. Use \verb|\figureimage| for files and \verb|\figuregraphic| for TikZ.
   \item \textbf{\texttt{\textbackslash shorttitle} has at most 50 characters} (letters, spaces and punctuation). The class
@@ -469,8 +469,7 @@ Preamble macros set the title page data; the others are used in the text.
   Use: Callout to a figure: prints the label word of the document language (Table, Tabla, Figure, Figura), a non-breaking space and the number, as one link. Use it instead of typing the word before \verb|\ref|.
   Example: \verb|\figref{fig:means}|
 \item[\texttt{\textbackslash{}stubhead}] Signature: \verb|\stubhead{text}|. Modes: all modes. Rules: R-TABLE-4.
-  Use: First cell of the heading row, over an \verb|l| stub column: centers the stub heading while the entries
-  below stay flush left. Not for a \verb|c| column. Every table in the starters and recipes uses it.
+  Use: Not needed any more: the class centers every heading row. Kept so that older documents still compile.
   Example: \verb|\stubhead{Group} & Mean & $SD$ \\|
 \item[\texttt{\textbackslash{}apaxheaderrows}] Signature: \verb|\apaxheaderrows{n}|. Modes: all modes. Rules: R-A11Y-5.
   Use: Tables tag their first heading row as header cells (TH) for screen readers. Give \verb|n| when the

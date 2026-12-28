@@ -16,7 +16,7 @@ an ordinary \verb|tabular| followed by the notes.
 \begin{apatable}{Mean Recall Scores by Sleep Condition}{tab:res}
   \begin{tabular}{@{}lCC@{}}
     \toprule
-    \stubhead{Group} & $M$ & $SD$ \\
+    Group & $M$ & $SD$ \\
     \midrule
     Sleep & 14.2 & 3.1 \\
     No sleep & 10.8 & 3.6 \\
@@ -29,6 +29,11 @@ an ordinary \verb|tabular| followed by the notes.
 
 Refer to the table with \verb|Table~\ref{tab:res}|. The label may be left empty. If the title is empty, the table
 stands in for an appendix that holds only that table (see the chapter on appendices).
+
+\subsection{Headings}
+
+The class centers every heading: each cell between \verb|\toprule| and the first \verb|\midrule| centers itself,
+whatever its column type. Write the headings as plain text; the entries below keep the alignment of their column.
 
 \subsection{Column Types}
 
@@ -49,15 +54,13 @@ specific, then probability notes.
   \item[\texttt{\textbackslash tablenote[a]\{text\}}] a specific note for the mark \texttt{a}.
   \item[\texttt{\textbackslash tablenote*\{text\}}] a probability note, such as \verb|*p < .05|.
   \item[\texttt{\textbackslash tablenotemark\{a\}}] the superscript mark in a cell that points to the specific note.
-  \item[\texttt{\textbackslash stubhead\{text\}}] the heading over a flush-left (\texttt{l}) stub column. It centers
-    the heading above the entries, which stay flush left. Do not use it over a \texttt{C} column.
 \end{description}
 
 \begin{verbatim}
 \begin{apatable}{Mean Recall Scores by Sleep Condition}{tab:means}
   \begin{tabular}{@{}lCC@{}}
     \toprule
-    \stubhead{Group} & $M$ & $SD$ \\
+    Group & $M$ & $SD$ \\
     \midrule
     Sleep\tablenotemark{a} & 14.2 & 3.1 \\
     No sleep\tablenotemark{b} & 10.8** & 3.6 \\
@@ -81,7 +84,7 @@ spans both columns instead.
 \begin{apatable*}{Correlations Among the Twelve Study Variables}{tab:wide}
   \begin{tabular}{@{}lCCCCCCCCCCCC@{}}
     \toprule
-    \stubhead{Variable} & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11
+    Variable & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11
       & 12 \\
     \midrule
     1. Sleep & --- & .31 & .12 & .08 & .22 & .41 & .15 & .09 & .33 & .27
@@ -103,7 +106,7 @@ Define the repeated head with \verb|\endhead| and the foot with \verb|\endfoot|.
 \begin{verbatim}
 \begin{apalongtable}{@{}lC@{}}{Scores of Every Participant}{tab:long}
   \toprule
-  \stubhead{Participant} & Score \\
+  Participant & Score \\
   \midrule
   \endhead
   \bottomrule

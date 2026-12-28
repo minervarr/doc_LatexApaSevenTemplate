@@ -19,6 +19,65 @@ Rules for agents: \verb|AGENTS.md|. APA rules: \verb|docs/spec/apa7-rules.tex|. 
 To check an APA rule, use the local copy of the manual listed in \verb|docs/spec/sources.tex| (grep the section number there before relying on memory).
 \end{quote}
 
+\section{0. RESUME HERE (2026-12-28)}
+Read this section first; the older handoffs further down describe the single repository that no longer exists.
+
+\subsection*{Where things are}
+The project is split in three sibling repositories inside \verb|LatexApaSevenTemplate/|:
+\verb|src_| (class: \verb|tex/|, starters: \verb|templates/|), \verb|doc_| (this file, \verb|tasks/|, \verb|docs/|,
+\verb|documentationApa/|) and \verb|test_| (\verb|tests/|, \verb|scripts/|, \verb|doc_tools/|, packaging).
+Paths written in the task files (\verb|tex/...|, \verb|docs/...|, \verb|tests/...|) mean the same path inside the
+repository that holds that folder.
+
+\subsection*{Commands (from the project folder)}
+\begin{verbatim}
+python3 test_LatexApaSevenTemplate/doc_tools/scripts/roadmap_status.py          # board
+python3 test_LatexApaSevenTemplate/doc_tools/scripts/roadmap_status.py --ready  # next tasks
+
+cmake -S test_LatexApaSevenTemplate -B <build>    # tests; <build> outside the repositories
+ctest --test-dir <build> -j8                      # full suite, about 13 minutes
+ctest --test-dir <build> -R 'group\.table'        # one group
+\end{verbatim}
+\textbf{Trap:} do not run \verb|tests/run.py| directly inside \verb|test_|. It loads the \emph{installed} class
+(package \verb|apa7x-git|, \verb|/usr/share/texmf-dist|), so changes in \verb|src_| seem to do nothing. Use
+\verb|ctest|, which assembles the three repositories first (\verb|cmake/stage.py|). Edit files in the
+repositories, never in the staging copy.
+
+\subsection*{Done on 2026-12-28 (committed locally, not pushed)}
+\begin{itemize}
+  \item Table headings center themselves (APA 7.12): every cell from \verb|\toprule| to the first
+    \verb|\midrule|, in \verb|apatable|, \verb|apatable*| and \verb|apalongtable|. \verb|\stubhead| is no longer
+    needed (kept for old documents) and was removed from starters, recipes and manual. Tests:
+    \verb|tests/table/headings| and \verb|headings-long|. Full suite: 37 of 37 passed.
+  \item Known limits: a table with \verb|\toprule| and no \verb|\midrule| is centered to the end; table
+    subheadings inside the body are written by the author with \verb|\multicolumn|.
+  \item Checked against both manuals: headings are \emph{not} bold; only the table number is.
+  \item The roadmap script finds \verb|tasks/| again.
+\end{itemize}
+
+\subsection*{Open: 13 tasks (110 done, 2 merged)}
+\begin{enumerate}
+  \item Waiting for review (worker done): P6-11.3 (ES legal recipe), P6-11.6 (thesis to article). The owner must
+    also confirm decision (a) of P6-11.3 (section 6c).
+  \item Table and figure chain, strictly in this order: P6-02.5 $\rightarrow$ P6-01.2 $\rightarrow$ P6-01.3
+    $\rightarrow$ P6-01.5 $\rightarrow$ P6-01.8 $\rightarrow$ P6-01.4 $\rightarrow$ P6-02.4 $\rightarrow$ P6-11.4
+    $\rightarrow$ P6-01.1. \textbf{Next: P6-02.5.} In P6-01.4 the stub heading needs nothing any more.
+  \item In parallel: P6-02.6 (figure guide).
+  \item P6-18 (wrap-up and release) last; its Log holds the follow-ups.
+\end{enumerate}
+
+\subsection*{Also pending}
+\begin{itemize}
+  \item Push the four repositories (owner decides): \verb|git_wrapper push| in the project folder.
+  \item Install the rebuilt package, so that real papers get the heading fix:
+    \verb|sudo pacman -U test_LatexApaSevenTemplate/packaging/arch/apa7x-git-*.pkg.tar.zst|.
+  \item Ideas not yet tasks: an option for tables to fill the text width (APA does not ask for it).
+  \item \verb|docs/audit/checklist.tex| still shows the old failures that the P5-03 tasks fixed.
+\end{itemize}
+
+Worker and check prompts of phase P6: \verb|docs/prompts/| (written for the single repository: replace the
+repository path, and read ``make test'' as the \verb|ctest| commands above).
+
 \section{1. Outcome}
 A LuaLaTeX class \verb|apa7x| (written from scratch; references through \verb|biblatex-apa|) that:
 \begin{itemize}
