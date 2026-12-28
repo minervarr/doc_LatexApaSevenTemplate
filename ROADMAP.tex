@@ -43,7 +43,7 @@ ctest --test-dir <build> -R 'group\.table'        # one group
 \verb|ctest|, which assembles the three repositories first (\verb|cmake/stage.py|). Edit files in the
 repositories, never in the staging copy.
 
-\subsection*{Done on 2026-12-28 (committed locally, not pushed)}
+\subsection*{Done on 2026-12-28 (committed and pushed)}
 \begin{itemize}
   \item Table headings center themselves (APA 7.12): every cell from \verb|\toprule| to the first
     \verb|\midrule|, in \verb|apatable|, \verb|apatable*| and \verb|apalongtable|. \verb|\stubhead| is no longer
@@ -68,9 +68,12 @@ repositories, never in the staging copy.
 
 \subsection*{Also pending}
 \begin{itemize}
-  \item Push the four repositories (owner decides): \verb|git_wrapper push| in the project folder.
+  \item Everything is pushed (2026-12-28). A fresh \verb|git clone --recurse-submodules| of
+    \verb|proj_LatexApaSevenTemplate| builds the package.
   \item Done: the Arch package moved to \verb|src_linux_LatexApaSevenTemplate| (\verb|./build.sh|); 0.9.0.r10, with
-    the heading fix, is installed. That repository has no GitHub remote yet (owner decides).
+    the heading fix, is installed. Its GitHub repository is private.
+  \item Back up \verb|~/docs/booksMarkaneados/| (both APA manuals, see \verb|docs/spec/sources.tex|): they are in no
+    repository and must stay out of public ones.
   \item Ideas not yet tasks: an option for tables to fill the text width (APA does not ask for it).
   \item \verb|docs/audit/checklist.tex| still shows the old failures that the P5-03 tasks fixed.
 \end{itemize}
