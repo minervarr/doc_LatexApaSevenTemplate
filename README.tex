@@ -102,8 +102,10 @@ repository into three siblings (no history, no nesting):
 \tightlist
 \item
   \texttt{src\_LatexApaSevenTemplate} : \texttt{tex/} (class, packages, language files, Lua checks), \texttt{latexmkrc}, \texttt{templates/}
-  (the eight starters), \texttt{Makefile}, \texttt{LICENSE}, \texttt{packaging/} (PKGBUILD, apa7x-new-paper), \texttt{scripts/}
-  (build.sh, build-package.sh, new-paper.sh, apax-bib-lint.py).
+  (the eight starters), \texttt{Makefile}, \texttt{LICENSE}, \texttt{scripts/}
+  (build.sh, new-paper.sh, apax-bib-lint.py).
+\item
+  \texttt{src\_linux\_LatexApaSevenTemplate} : the Arch package (\texttt{build.sh}, \texttt{packaging/arch/PKGBUILD}), with \texttt{src\_} as a submodule.
 \item
   \texttt{doc\_LatexApaSevenTemplate} : this repository: \texttt{README.md}, \texttt{AGENTS.md}, \texttt{CLAUDE.md}, \texttt{ROADMAP.tex},
   \texttt{CHANGELOG.tex}, \texttt{docs/}, \texttt{documentationApa/}, \texttt{tasks/}, \texttt{packaging/arch/README.tex}, \texttt{scripts/roadmap\_status.py}.
@@ -156,11 +158,9 @@ Edit \texttt{main.tex} (its comments say what to write where) and replace the sa
 To use the class without the repository path, install it into your \texttt{TEXMFHOME} with \texttt{make\ install}
 (\texttt{make\ uninstall} removes it; \texttt{make\ dist} writes a zip to \texttt{build/dist/}).
 
-On Arch Linux, build a pacman package with one command (commit and push first; it builds the pushed state):
-\texttt{scripts/build-package.sh} (or \texttt{make\ package}) writes \texttt{dist/arch/apa7x-git-*.pkg.tar.zst}, then
-\texttt{sudo\ pacman\ -U\ dist/arch/apa7x-git-*.pkg.tar.zst} installs it (\texttt{scripts/build-package.sh\ -\/-install} does both).
-It installs the class into TeX Live, the starters into \texttt{/usr/share/apa7x/templates} and a helper
-\texttt{apa7x-new-paper\ \textless{}mode\textgreater{}\ \textless{}lang\textgreater{}\ \textless{}folder\textgreater{}}.
+On Arch Linux, the pacman package is built in the sibling repository \texttt{src\_linux\_LatexApaSevenTemplate}
+with \texttt{./build.sh}; see \texttt{packaging/arch/README.tex}. It installs the class into TeX Live and the starters
+into \texttt{/usr/share/apa7x/templates}.
 
 \subsection{Documentation}\label{documentation}
 

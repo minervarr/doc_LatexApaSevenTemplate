@@ -3,33 +3,32 @@
 \begin{document}
 \section*{Arch package for apa7x}
 
-One command builds the package:
+The recipe lives in the sibling repository \texttt{src\_linux\_LatexApaSevenTemplate}. One command, run there,
+builds the package:
 
 \begin{verbatim}
-scripts/build-package.sh            # -> dist/arch/apa7x-git-*.pkg.tar.zst
-scripts/build-package.sh --install  # build, then sudo pacman -U
-scripts/build-package.sh --clean    # start from scratch
-make package                        # same as the first line
+./build.sh                                   # -> dist/apa7x-git-*.pkg.tar.zst
+sudo pacman -U dist/apa7x-git-*.pkg.tar.zst  # install or upgrade
 \end{verbatim}
 
-Install the result with \verb|sudo pacman -U dist/arch/apa7x-git-*.pkg.tar.zst|.
-
-The script builds the last \emph{committed and pushed} state, not the working tree. It refuses to run
-with uncommitted changes or unpushed commits. Commit and push first (\verb|git_wrapper save|).
-It points \texttt{SRCDEST}, \texttt{BUILDDIR} and \texttt{PKGDEST} into \texttt{build/packaging} and
-\texttt{dist/arch}, so makepkg never leaves a clone of the repository inside \texttt{packaging/arch}.
-You can run \verb|makepkg| in this folder by hand, but then that clone appears here.
+It packages the tracked files of the checked-out submodule \texttt{src\_LatexApaSevenTemplate}. To release a new
+version of the class: commit in \texttt{src\_}, move the submodule of \texttt{src\_linux\_} to that commit, and run
+\verb|./build.sh|. The version is \texttt{<class version>.r<commit count>.g<hash>}.
 
 \subsection*{What is installed}
 
 \begin{verbatim}
 /usr/share/texmf-dist/tex/lualatex/apa7x/   class, packages, language files
 /usr/share/apa7x/templates/                 the eight starters
-/usr/share/doc/apa7x/                       .tex documentation and the manual sources
-/usr/bin/apa7x-new-paper                    apa7x-new-paper <stu|man|jou|long> <en|es> <folder>
 /usr/share/licenses/apa7x-git/LICENSE
 \end{verbatim}
 
-Nothing is compiled, so there is one package (\texttt{any}) and no CPU variants. If \texttt{lualatex}
-does not find the class right after installing, run \verb|sudo mktexlsr| once.
+After installing, \verb|\documentclass{apa7x}| works in any folder. The document must be compiled with
+\texttt{lualatex} (for example \verb|latexmk -lualatex|); \texttt{pdflatex} and \texttt{xelatex} stop with an error.
+
+The package installs no command-line tool and no documentation. The helper
+\texttt{test\_LatexApaSevenTemplate/scripts/apa7x-new-paper} is a developer tool; the documentation is this repository.
+
+Nothing is compiled, so there is one package (\texttt{any}). If \texttt{lualatex} does not find the class right
+after installing, run \verb|sudo mktexlsr| once.
 \end{document}
